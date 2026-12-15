@@ -178,30 +178,12 @@ partial class SignUpViewModel
 
 </details>
 
-## Reacting to a validated change
-
-CommunityToolkit calls `OnUserNameChanged` before validation runs. To act on the new value once its errors are
-up to date, implement the optional partial method in your view model.
-
-```csharp
-partial void OnUserNameValidated(string? value, bool isValid)
-{
-    if (isValid)
-        SaveUserName(value);
-}
-```
-
-The generator declares `On<PropertyName>Validated` with the property's type and nullability. `isValid` applies
-only to that property, so you can save a valid change even when another field has errors.
-
-The callback runs for each named change notification, after validation and before `PropertyChanged` reaches
-subscribers for that property. Explicit calls to `ValidateProperty` or `ValidateAllProperties` and revalidation
-through `[Compare]` do not invoke the callback.
-
 ## Behavior
 
 - Properties with validation attributes are validated whenever they change, before `PropertyChanged` reaches
   subscribers. `[NotifyDataErrorInfo]` and `SetProperty(..., validate: true)` are not needed.
+- When a property changes, the optional partial method `On<PropertyName>Validated(value, isValid)` reports
+  whether the new value passed that property's validation rules.
 - Results match `Validator.TryValidateProperty`, including `[CustomValidation]`, `[Compare]` and resource-based messages.
 - When a `[Compare]` target changes, the comparing property is validated again, unless it is still untouched.
 - `ValidateAllProperties` and `ClearErrors` work as in `ObservableValidator`. `SetErrors` adds results of
