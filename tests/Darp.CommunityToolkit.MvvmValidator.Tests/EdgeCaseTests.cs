@@ -65,6 +65,14 @@ public sealed class EdgeCaseTests
     }
 
     [Fact]
+    public void ChangingAPropertyHiddenWithNew_ShouldNotInvokeTheBaseCallback()
+    {
+        var viewModel = new InheritanceViewModel { Hidden = "updated" };
+
+        viewModel.HiddenValidated.ShouldBeFalse();
+    }
+
+    [Fact]
     public void PropertiesWithSimilarNames_ShouldEachBeValidated()
     {
         var viewModel = new CollidingNamesViewModel();

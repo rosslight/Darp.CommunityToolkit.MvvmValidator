@@ -16,6 +16,10 @@ public partial class RegistrationViewModel : ValidatingObservableObject
     [EmailAddress]
     public partial string? Email { get; set; }
 
+    public List<(string? Value, bool IsValid)> EmailChanges { get; } = [];
+
+    partial void OnEmailValidated(string? value, bool isValid) => EmailChanges.Add((value, isValid));
+
     [ObservableProperty]
     [Required]
     private string? _password;
@@ -24,6 +28,10 @@ public partial class RegistrationViewModel : ValidatingObservableObject
     [ObservableProperty]
     [property: Compare(nameof(Password))]
     private string? _confirmPassword;
+
+    public List<(string? Value, bool IsValid)> ConfirmationChanges { get; } = [];
+
+    partial void OnConfirmPasswordValidated(string? value, bool isValid) => ConfirmationChanges.Add((value, isValid));
 
     [Range(18, 120)]
     public int Age

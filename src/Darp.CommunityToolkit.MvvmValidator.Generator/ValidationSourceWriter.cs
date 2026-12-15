@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis;
 namespace Darp.MvvmValidator.Generator;
 
 /// <summary>
-/// Writes the partial type with the validation overrides. Generated member names start with <c>__dmv_</c> and are
+/// Writes the partial type with the validation overrides and callbacks. Internal helpers start with <c>__dmv_</c> and are
 /// numbered instead of derived from property names, so they cannot collide with each other
 /// </summary>
 internal static class ValidationSourceWriter
@@ -143,12 +143,66 @@ internal static class ValidationSourceWriter
         writer.WriteLine("}");
 
         WriteValidateDependentProperties(writer, properties);
+        WriteValidatedCallbacks(writer, validation);
 
         for (var p = 0; p < properties.Length; p++)
         {
             writer.WriteLineNoTabs("");
             WriteValidateMethod(writer, properties[p], p, displayFields);
         }
+    }
+
+    private static void WriteValidatedCallbacks(IndentedTextWriter writer, TypeValidation validation)
+    {
+        var callbacks = new List<ValidatedProperty>();
+        foreach (ValidatedProperty property in validation.Properties)
+        {
+            // A new property must stop dispatch to the hidden base property, even without a callback of its own.
+            if (
+                !validation.Type.GetMembers($"On{property.Name}Validated").IsEmpty
+                || (property.IsValidatedByBase && !validation.Type.GetMembers(property.Name).Any(m => m.IsOverride))
+            )
+                callbacks.Add(property);
+
+            if (property.Rules.IsEmpty)
+                continue;
+            writer.WriteLineNoTabs("");
+            writer.WriteLine(
+                "/// <summary> Called after validating a change, before PropertyChanged reaches subscribers </summary>"
+            );
+            writer.WriteLine("/// <param name=\"value\"> The current property value </param>");
+            writer.WriteLine("/// <param name=\"isValid\"> Whether this property has no errors </param>");
+            writer.WriteLine($"partial void On{property.Name}Validated({property.TypeName} value, bool isValid);");
+        }
+
+        if (callbacks.Count == 0)
+            return;
+
+        writer.WriteLineNoTabs("");
+        writer.WriteLine("/// <inheritdoc />");
+        writer.WriteLine(EditorBrowsableNever);
+        writer.WriteLine("protected override void OnPropertyValidatedCore(string propertyName, bool isValid)");
+        writer.WriteLine("{");
+        writer.Indent++;
+        writer.WriteLine("switch (propertyName)");
+        writer.WriteLine("{");
+        writer.Indent++;
+        foreach (ValidatedProperty property in callbacks)
+        {
+            writer.WriteLine($"case {AttributeRenderer.StringLiteral(property.Name)}:");
+            writer.Indent++;
+            if (!property.Rules.IsEmpty)
+                writer.WriteLine(
+                    $"On{property.Name}Validated(this.{AttributeRenderer.EscapeIdentifier(property.Name)}, isValid);"
+                );
+            writer.WriteLine("return;");
+            writer.Indent--;
+        }
+        writer.Indent--;
+        writer.WriteLine("}");
+        writer.WriteLine("base.OnPropertyValidatedCore(propertyName, isValid);");
+        writer.Indent--;
+        writer.WriteLine("}");
     }
 
     /// <summary> A [Compare] makes its property depend on the compared one, so a change there validates it again </summary>

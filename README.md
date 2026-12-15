@@ -118,6 +118,11 @@ partial class SignUpViewModel
         base.ValidateDependentPropertiesCore(propertyName);
     }
 
+    partial void OnUserNameValidated(string? value, bool isValid);
+    partial void OnPasswordValidated(string? value, bool isValid);
+    partial void OnConfirmPasswordValidated(string? value, bool isValid);
+    partial void OnInviteCodeValidated(string? value, bool isValid);
+
     private void __dmv_validate0(string? value, global::System.Collections.Generic.ICollection<global::System.ComponentModel.DataAnnotations.ValidationResult> errors)
     {
         global::System.ComponentModel.DataAnnotations.ValidationContext context = CreateValidationContext("UserName", __dmv_display0.GetName());
@@ -172,6 +177,26 @@ partial class SignUpViewModel
 ```
 
 </details>
+
+## Reacting to a validated change
+
+CommunityToolkit calls `OnUserNameChanged` before validation runs. To act on the new value once its errors are
+up to date, implement the optional partial method in your view model.
+
+```csharp
+partial void OnUserNameValidated(string? value, bool isValid)
+{
+    if (isValid)
+        SaveUserName(value);
+}
+```
+
+The generator declares `On<PropertyName>Validated` with the property's type and nullability. `isValid` applies
+only to that property, so you can save a valid change even when another field has errors.
+
+The callback runs for each named change notification, after validation and before `PropertyChanged` reaches
+subscribers for that property. Explicit calls to `ValidateProperty` or `ValidateAllProperties` and revalidation
+through `[Compare]` do not invoke the callback.
 
 ## Behavior
 

@@ -94,6 +94,10 @@ public partial class InheritanceBaseViewModel : ValidatingObservableObject
     [Required]
     public string? Hidden => null;
 
+    public bool HiddenValidated { get; private set; }
+
+    partial void OnHiddenValidated(string? value, bool isValid) => HiddenValidated = true;
+
     public new void ValidateProperty(string propertyName) => base.ValidateProperty(propertyName);
 
     public new void ValidateAllProperties() => base.ValidateAllProperties();
@@ -103,7 +107,11 @@ public partial class InheritanceViewModel : InheritanceBaseViewModel
 {
     public override string? Counted { get; set; }
 
-    public new string Hidden => "okay";
+    public new string Hidden
+    {
+        get;
+        set => SetProperty(ref field, value);
+    } = "okay";
 }
 
 /// <summary> Property names that once produced the same generated member names </summary>

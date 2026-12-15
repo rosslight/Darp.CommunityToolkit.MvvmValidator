@@ -34,6 +34,8 @@ public sealed class GeneratedSourceTests
                 [MinLength(8)]
                 public partial string? Password { get; set; }
 
+                partial void OnPasswordValidated(string? value, bool isValid) { }
+
                 [ObservableProperty]
                 [property: Compare(nameof(Password))]
                 private string? _confirmPassword;
