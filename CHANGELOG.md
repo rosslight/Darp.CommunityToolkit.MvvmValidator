@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/rosslight/Darp.CommunityToolkit.MvvmValidator/compare/v0.1.2...v0.2.0) (2026-12-15)
+
+
+### Features
+
+* generate optional callbacks for validated property changes ([#9](https://github.com/rosslight/Darp.CommunityToolkit.MvvmValidator/issues/9)) ([66fa978](https://github.com/rosslight/Darp.CommunityToolkit.MvvmValidator/commit/66fa978de18cdc98c98421c799328a722a3b14d2))
+
 ## [0.1.2](https://github.com/rosslight/Darp.CommunityToolkit.MvvmValidator/compare/v0.1.1...v0.1.2) (2026-11-25)
 
 
