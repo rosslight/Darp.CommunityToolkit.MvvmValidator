@@ -63,6 +63,39 @@ namespace Sample
             base.ValidateDependentPropertiesCore(propertyName);
         }
 
+        /// <summary> Called after validating a change, before PropertyChanged reaches subscribers </summary>
+        /// <param name="value"> The current property value </param>
+        /// <param name="isValid"> Whether this property has no errors </param>
+        partial void OnUserNameValidated(string? value, bool isValid);
+
+        /// <summary> Called after validating a change, before PropertyChanged reaches subscribers </summary>
+        /// <param name="value"> The current property value </param>
+        /// <param name="isValid"> Whether this property has no errors </param>
+        partial void OnPasswordValidated(string? value, bool isValid);
+
+        /// <summary> Called after validating a change, before PropertyChanged reaches subscribers </summary>
+        /// <param name="value"> The current property value </param>
+        /// <param name="isValid"> Whether this property has no errors </param>
+        partial void OnConfirmPasswordValidated(string? value, bool isValid);
+
+        /// <summary> Called after validating a change, before PropertyChanged reaches subscribers </summary>
+        /// <param name="value"> The current property value </param>
+        /// <param name="isValid"> Whether this property has no errors </param>
+        partial void OnInviteCodeValidated(string? value, bool isValid);
+
+        /// <inheritdoc />
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        protected override void OnPropertyValidatedCore(string propertyName, bool isValid)
+        {
+            switch (propertyName)
+            {
+                case "Password":
+                    OnPasswordValidated(this.Password, isValid);
+                    return;
+            }
+            base.OnPropertyValidatedCore(propertyName, isValid);
+        }
+
         private void __dmv_validate0(string? value, global::System.Collections.Generic.ICollection<global::System.ComponentModel.DataAnnotations.ValidationResult> errors)
         {
             global::System.ComponentModel.DataAnnotations.ValidationContext context = CreateValidationContext("UserName", __dmv_display0.GetName());

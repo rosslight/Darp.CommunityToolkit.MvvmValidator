@@ -117,11 +117,19 @@ public abstract class ValidatingObservableObject : ObservableObject, INotifyData
     {
         if (!string.IsNullOrEmpty(e.PropertyName))
         {
-            TryValidateProperty(e.PropertyName);
+            bool validated = TryValidateProperty(e.PropertyName);
             ValidateDependentPropertiesCore(e.PropertyName);
+            if (validated)
+                OnPropertyValidatedCore(e.PropertyName, !_errors.ContainsKey(e.PropertyName));
         }
         base.OnPropertyChanged(e);
     }
+
+    /// <summary> Invokes the generated callback for a changed property after validation </summary>
+    /// <param name="propertyName"> The changed property </param>
+    /// <param name="isValid"> Whether this property has no errors </param>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    protected virtual void OnPropertyValidatedCore(string propertyName, bool isValid) { }
 
     /// <summary>
     /// Validates a property again if it was validated before. Used by generated code when a property that another

@@ -34,6 +34,37 @@ public sealed class ValidatingObservableObjectTests
     }
 
     [Fact]
+    public void ValidatedCallback_ShouldReportTheChangedPropertyBeforeNotifyingSubscribers()
+    {
+        var viewModel = new AddressViewModel { Age = 5 };
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(viewModel.Email))
+                viewModel.EmailChanges.Last().ShouldBe((viewModel.Email, !viewModel.GetErrors(e.PropertyName).Any()));
+        };
+
+        viewModel.Email = "invalid";
+        viewModel.Email = "alice@example.com";
+        viewModel.Email = "bob@example.com";
+
+        viewModel.HasErrors.ShouldBeTrue();
+        viewModel.EmailChanges.ShouldBe([("invalid", false), ("alice@example.com", true), ("bob@example.com", true)]);
+    }
+
+    [Fact]
+    public void ValidatedCallback_ShouldIgnoreExplicitAndDependentValidation()
+    {
+        var viewModel = new RegistrationViewModel { Password = "secret", ConfirmPassword = "secret" };
+
+        viewModel.ValidateProperty(nameof(viewModel.ConfirmPassword));
+        viewModel.ValidateAllProperties();
+        viewModel.Password = "changed";
+
+        viewModel.GetErrors(nameof(viewModel.ConfirmPassword)).ShouldNotBeEmpty();
+        viewModel.ConfirmationChanges.ShouldBe([("secret", true)]);
+    }
+
+    [Fact]
     public void CustomValidation_ShouldCallMethodWithContext()
     {
         var viewModel = new RegistrationViewModel

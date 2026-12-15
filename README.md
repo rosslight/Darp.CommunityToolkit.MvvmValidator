@@ -118,6 +118,11 @@ partial class SignUpViewModel
         base.ValidateDependentPropertiesCore(propertyName);
     }
 
+    partial void OnUserNameValidated(string? value, bool isValid);
+    partial void OnPasswordValidated(string? value, bool isValid);
+    partial void OnConfirmPasswordValidated(string? value, bool isValid);
+    partial void OnInviteCodeValidated(string? value, bool isValid);
+
     private void __dmv_validate0(string? value, global::System.Collections.Generic.ICollection<global::System.ComponentModel.DataAnnotations.ValidationResult> errors)
     {
         global::System.ComponentModel.DataAnnotations.ValidationContext context = CreateValidationContext("UserName", __dmv_display0.GetName());
@@ -177,6 +182,8 @@ partial class SignUpViewModel
 
 - Properties with validation attributes are validated whenever they change, before `PropertyChanged` reaches
   subscribers. `[NotifyDataErrorInfo]` and `SetProperty(..., validate: true)` are not needed.
+- When a property changes, the optional partial method `On<PropertyName>Validated(value, isValid)` reports
+  whether the new value passed that property's validation rules.
 - Results match `Validator.TryValidateProperty`, including `[CustomValidation]`, `[Compare]` and resource-based messages.
 - When a `[Compare]` target changes, the comparing property is validated again, unless it is still untouched.
 - `ValidateAllProperties` and `ClearErrors` work as in `ObservableValidator`. `SetErrors` adds results of
